@@ -1,35 +1,38 @@
-Project Overview: Clash Royale Draft ML Optimizer
-1. The Vision (Project Goal)
-To build a Machine Learning-powered assistant that analyzes Clash Royale Draft matches and recommends the optimal card choice to maximize win probability. The model leverages historical match data from top-tier global players and dynamically calculates recommendations based on the current state of the draft, including the user's selected cards and the opponent's known deck.
+Clash Royale Draft ML Optimizer 👑🤖
+A Machine Learning pipeline and assistant for analyzing and optimizing Clash Royale Draft choices using historical game data and tree-based algorithms.
 
-2. Data Ingestion Pipeline
-The foundation of the model relies on fresh, high-quality, and unbiased game data.
+📌 Project Overview
+The Clash Royale Draft ML Optimizer is a data-driven tool designed to recommend the optimal card choice during a Clash Royale draft match. Instead of relying on static win-rates, the model evaluates the sequential state of the draft—calculating synergies and counter-picks based on the user's current deck and the opponent's known cards.
 
-Data Source: The official Supercell Developer API (developer.clashroyale.com).
+This project is built with a 0$ Cloud Architecture, leveraging Serverless functions, Google BigQuery, and Google Colab.
 
-Ingestion Method: A custom-built recursive Python crawler.
+✨ Key Features
+Automated Data Ingestion: A recursive Python crawler that fetches high-tier draft matches using the official Supercell API.
 
-Crawling Logic: The bot fetches the top global players from the API, accesses their recent 25 Battle Logs, filters specifically for draft game modes, and then recursively extracts their opponents' Player Tags to expand the dataset exponentially.
+Smart Feature Engineering: Converts raw Card IDs into mechanical metadata (e.g., Elixir Cost, Is_Win_Condition, Damage_Type) allowing the model to understand game logic rather than memorizing card names.
 
-Target Volume: 50,000 to 100,000 parsed draft matches to ensure statistical significance and robust model training.
+Stateful Predictions: Evaluates the current state of both players' decks before recommending a card.
 
-3. Cloud Infrastructure (Zero-Cost Architecture)
-The project utilizes a modern cloud stack designed to operate entirely within free-tier limits:
+Explainable AI: Utilizes XGBoost/Random Forest to provide "Feature Importance," explaining why a card is recommended (e.g., "Opponent lacks air defense").
 
-Data Warehouse: Google BigQuery. Used to store millions of parsed match rows (easily fitting within the 10GB storage and 1TB querying free monthly tier).
+🏗️ Architecture & Tech Stack
+Data Source: Supercell Developer API
 
-Training Environment: Google Colab. Utilizing free cloud GPUs to train the model efficiently without local hardware constraints.
+Data Ingestion: Python (requests, pandas), AWS Lambda / Google Cloud Functions
 
-Production Deployment: The trained model (.pkl or .onnx format) will be wrapped in a lightweight Python API (FastAPI/Flask) and deployed via a Serverless platform (e.g., Google Cloud Run or Render) for low-latency inference.
+Data Warehouse: Google BigQuery (Free Tier)
 
-4. Machine Learning Strategy
-Rather than using resource-heavy Deep Learning, the system employs highly efficient, logic-based tabular algorithms.
+Machine Learning: Google Colab, scikit-learn, xgboost
 
-Algorithm: XGBoost or Random Forest. These tree-based models are ideal for tabular data, train quickly, handle non-linear relationships well, and—most importantly—offer "Feature Importance," allowing the system to explain why a specific card was recommended.
+Production API (Inference): FastAPI / Flask deployed on Google Cloud Run
 
-Feature Engineering (The Core Logic): Instead of feeding the model raw Card IDs, the pipeline enriches the data with metadata categories. Cards are translated into attributes such as Elixir_Cost, Is_Win_Condition, Damage_Type (Splash/Single), and Target (Air/Ground). This allows the model to learn the rules and mechanics of the game rather than memorizing specific cards.
+🔄 The ML Pipeline
+Crawl: Fetch the top global players, extract their recent 25 Battle Logs, and filter for draft matches.
 
-Sequential State Management: To handle the sequential nature of a draft, the dataset is structured to evaluate the "Current State." Each row evaluates two card options against My_Deck_So_Far and Opponent_Deck_So_Far, allowing the model to identify synergies and missing deck archetypes (e.g., recognizing a lack of air defense).
+Expand: Recursively extract opponent tags from those matches to grow the dataset to 50k-100k rows.
 
-5. Ethical Guidelines & Fair Play
-This project is strictly designed as an Educational Tool and Post-Match Analyzer. It operates entirely externally and does not inject code into the game client, automate gameplay, or provide unfair real-time overlays in competitive tournaments, ensuring full compliance with standard gaming Terms of Service.
+Preprocess: Transform raw JSON data into tabular states (Choice A, Choice B, My_Deck, Opp_Deck, Target_Label).
+
+Train: Train an XGBoost classification model to predict the Target_Label (Win/Loss).
+
+Serve: Expose the .pkl model via a lightweight REST API for real-time inference.
